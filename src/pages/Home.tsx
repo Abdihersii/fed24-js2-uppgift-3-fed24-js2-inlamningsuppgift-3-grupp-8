@@ -1,5 +1,6 @@
 // src/pages/Home.tsx
 import Hero from "../components/Hero";
+import Map from "../components/Map";
 
 const Home = () => {
 	return (
@@ -45,14 +46,9 @@ const Home = () => {
 						</div>
 					</div>
 				</div>
-
-				{/* Karta placeholder */}
 				<div className="col-12 col-md-6">
-					<div
-						className="d-flex align-items-center justify-content-center bg-light rounded shadow"
-						style={{ height: "400px" }}
-					>
-						<span className="text-muted">Karta kommer här</span>
+					<div className="d-flex align-items-center justify-content-center bg-light rounded shadow py-3 px-0">
+						<Map />
 					</div>
 				</div>
 			</div>
