@@ -1,8 +1,34 @@
 // src/pages/Home.tsx
+import { useEffect, useState } from "react";
 import Hero from "../components/Hero";
 import Map from "../components/Map";
 
+export interface Coords {
+	lat: number;
+	lng: number;
+}
+
 const Home = () => {
+	// Use Stockholm as default location
+	const [location, setLocation] = useState<Coords>({
+		lat: 59.33301461068053,
+		lng: 18.065518737099097,
+	});
+
+	// Get the user's location on load
+	useEffect(() => {
+		if ("geolocation" in navigator) {
+			navigator.geolocation.getCurrentPosition((position) => {
+				setLocation({
+					lat: position.coords.latitude,
+					lng: position.coords.longitude,
+				});
+			});
+		} else {
+			console.warn("Geolocation not available.");
+		}
+	}, []);
+
 	return (
 		<div className="container py-4">
 			{/* Hero */}
@@ -46,9 +72,10 @@ const Home = () => {
 						</div>
 					</div>
 				</div>
+				{/* Map */}
 				<div className="col-12 col-md-6">
 					<div className="d-flex align-items-center justify-content-center bg-light rounded shadow py-3 px-0">
-						<Map />
+						<Map location={location} />
 					</div>
 				</div>
 			</div>

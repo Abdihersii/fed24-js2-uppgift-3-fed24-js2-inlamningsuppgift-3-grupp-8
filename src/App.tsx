@@ -5,17 +5,20 @@ import Admin from "./pages/Admin";
 import RestaurantDetail from "./pages/RestaurantDetail";
 
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<MainLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/restaurant/:id" element={<RestaurantDetail />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
+	return (
+		<BrowserRouter>
+			<Routes>
+				<Route element={<MainLayout />}>
+					<Route path="/" element={<Home />} />
+					<Route path="/admin" element={<Admin />} />
+					<Route
+						path="/restaurant/:id"
+						element={<RestaurantDetail />}
+					/>
+				</Route>
+			</Routes>
+		</BrowserRouter>
+	);
 }
 
 export default App;
