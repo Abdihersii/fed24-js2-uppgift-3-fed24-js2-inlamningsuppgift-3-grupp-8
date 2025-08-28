@@ -15,11 +15,35 @@ const Home = () => {
 		lng: 18.065518737099097,
 	});
 
+	const [userLocation, setUserLocation] = useState<Coords | null>(null);
+
+	// TODO: REMOVE DUMMY DATA AFTER LINKED TO FIREBASE
+	// const dummyRestaurants = [
+	// 	{
+	// 		name: "hej",
+	// 		adress: "Sallerupsvägen 80",
+	// 		city: "Malmö",
+	// 		description: "hhehe",
+	// 		category: "café",
+	// 	},
+	// 	{
+	// 		name: "hejsan",
+	// 		adress: "Sallerupsvägen 70",
+	// 		city: "malmö",
+	// 		description: "hhehe",
+	// 		category: "Grill",
+	// 	},
+	// ];
+
 	// Get the user's location on load
 	useEffect(() => {
 		if ("geolocation" in navigator) {
 			navigator.geolocation.getCurrentPosition((position) => {
 				setLocation({
+					lat: position.coords.latitude,
+					lng: position.coords.longitude,
+				});
+				setUserLocation({
 					lat: position.coords.latitude,
 					lng: position.coords.longitude,
 				});
@@ -75,7 +99,7 @@ const Home = () => {
 				{/* Map */}
 				<div className="col-12 col-md-6">
 					<div className="d-flex align-items-center justify-content-center bg-light rounded shadow py-3 px-0">
-						<Map location={location} />
+						<Map userLocation={userLocation} location={location} />
 					</div>
 				</div>
 			</div>
