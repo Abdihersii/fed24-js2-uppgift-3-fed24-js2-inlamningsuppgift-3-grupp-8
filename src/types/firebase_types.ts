@@ -1,4 +1,5 @@
 export interface Restaurant {
+	_id: string;
 	name: string;
 	address: string;
 	city: string;
@@ -14,11 +15,11 @@ export interface Restaurant {
 		lat: number;
 		lng: number;
 	};
-	photos: FileList;
+	photos?: FileList;
 }
 
 export interface User {
 	name: string;
 	email: string;
-	photo: FileList;
+	photo?: FileList;
 }
