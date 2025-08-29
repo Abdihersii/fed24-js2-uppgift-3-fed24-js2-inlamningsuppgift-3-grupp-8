@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Hero from "../components/Hero";
 import Map from "../components/Map";
+import { Restaurant } from "../types/firebase_types";
 
 export interface Coords {
 	lat: number;
@@ -18,22 +19,37 @@ const Home = () => {
 	const [userLocation, setUserLocation] = useState<Coords | null>(null);
 
 	// TODO: REMOVE DUMMY DATA AFTER LINKED TO FIREBASE
-	// const dummyRestaurants = [
-	// 	{
-	// 		name: "hej",
-	// 		adress: "Sallerupsvägen 80",
-	// 		city: "Malmö",
-	// 		description: "hhehe",
-	// 		category: "café",
-	// 	},
-	// 	{
-	// 		name: "hejsan",
-	// 		adress: "Sallerupsvägen 70",
-	// 		city: "malmö",
-	// 		description: "hhehe",
-	// 		category: "Grill",
-	// 	},
-	// ];
+	const dummyRestaurants: Restaurant[] = [
+		{
+			_id: "hfehufewh74",
+			name: "Långt namn för ett café",
+			address: "Sallerupsvägen 80",
+			city: "Malmö",
+			description: "hhehe",
+			category: "café",
+			offer: "lunch",
+			location: {
+				lat: 55.6011944,
+				lng: 13.0384636,
+			},
+		},
+
+		{
+			_id: "oefwfejiw",
+			name: "Kort namn",
+			address: "Sallerupsvägen 70",
+			city: "Malmö",
+			description: "hhehe",
+			category: "snabbmat",
+			offer: "lunch",
+			location: {
+				lat: 55.6012934,
+				lng: 13.0380507,
+			},
+		},
+	];
+
+	const data = dummyRestaurants;
 
 	// Get the user's location on load
 	useEffect(() => {
@@ -99,7 +115,11 @@ const Home = () => {
 				{/* Map */}
 				<div className="col-12 col-md-6">
 					<div className="d-flex align-items-center justify-content-center bg-light rounded shadow py-3 px-0">
-						<Map userLocation={userLocation} location={location} />
+						<Map
+							userLocation={userLocation}
+							location={location}
+							restaurants={data}
+						/>
 					</div>
 				</div>
 			</div>
