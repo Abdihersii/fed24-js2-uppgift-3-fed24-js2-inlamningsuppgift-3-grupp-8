@@ -1,4 +1,3 @@
-// src/hooks/useRestaurants.ts
 import { useState, useEffect } from 'react';
 import { 
   collection, 
@@ -15,7 +14,7 @@ import {
 import { db } from '../services/Firebase';
 import { Restaurant, RestaurantFormData } from '../types';
 
-// Hook för att hantera flera restauranger (
+// Hook för att hantera flera restauranger 
 export const useRestaurants = (city?: string) => {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
