@@ -13,6 +13,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../services/Firebase";
 import { Restaurant, RestaurantFormData } from "../types";
+import { getCoords } from "../services/geocoding";
 
 // Hook för att hantera flera restauranger
 export const useRestaurants = (city?: string) => {
@@ -67,9 +68,9 @@ export const useRestaurants = (city?: string) => {
 	const addRestaurant = async (restaurantData: RestaurantFormData) => {
 		try {
 			// Geokoda adress först
-			const location = await geocodeAddress(
-				restaurantData.address,
-				restaurantData.city
+			const location = await getCoords(
+				restaurantData.city,
+				restaurantData.address
 			);
 
 			const newRestaurant = {
@@ -164,7 +165,7 @@ export const useRestaurant = (id: string) => {
 			if (updateData.address || updateData.city) {
 				const address = updateData.address || restaurant?.address || "";
 				const city = updateData.city || restaurant?.city || "";
-				const location = await geocodeAddress(address, city);
+				const location = await getCoords(city, address);
 				dataToUpdate.location = location;
 			}
 
@@ -203,35 +204,36 @@ export const useRestaurant = (id: string) => {
 	};
 };
 
-// Hjälpfunktion för geokodning
-const geocodeAddress = async (
-	address: string,
-	city: string
-): Promise<{ lat: number; lng: number }> => {
-	const fullAddress = `${address}, ${city}, Sweden`;
+// TODO: TEMPORARILY COMMENTED OUT
+// // Hjälpfunktion för geokodning
+// const geocodeAddress = async (
+// 	address: string,
+// 	city: string
+// ): Promise<{ lat: number; lng: number }> => {
+// 	const fullAddress = `${address}, ${city}, Sweden`;
 
-	try {
-		const response = await fetch(
-			`https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
-				fullAddress
-			)}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}`
-		);
+// 	try {
+// 		const response = await fetch(
+// 			`https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
+// 				fullAddress
+// 			)}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}`
+// 		);
 
-		const data = await response.json();
+// 		const data = await response.json();
 
-		if (data.results && data.results.length > 0) {
-			const location = data.results[0].geometry.location;
-			return {
-				lat: location.lat,
-				lng: location.lng,
-			};
-		} else {
-			// Fallback koordinater för Sverige om geokodning misslyckas
-			console.warn("Geocoding failed, using fallback coordinates");
-			return { lat: 59.3293, lng: 18.0686 }; // Stockholm
-		}
-	} catch (error) {
-		console.error("Geocoding error:", error);
-		return { lat: 59.3293, lng: 18.0686 }; // Stockholm fallback
-	}
-};
+// 		if (data.results && data.results.length > 0) {
+// 			const location = data.results[0].geometry.location;
+// 			return {
+// 				lat: location.lat,
+// 				lng: location.lng,
+// 			};
+// 		} else {
+// 			// Fallback koordinater för Sverige om geokodning misslyckas
+// 			console.warn("Geocoding failed, using fallback coordinates");
+// 			return { lat: 59.3293, lng: 18.0686 }; // Stockholm
+// 		}
+// 	} catch (error) {
+// 		console.error("Geocoding error:", error);
+// 		return { lat: 59.3293, lng: 18.0686 }; // Stockholm fallback
+// 	}
+// };

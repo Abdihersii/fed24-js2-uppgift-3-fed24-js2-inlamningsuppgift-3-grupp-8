@@ -1,11 +1,10 @@
-// src/pages/Home.tsx
 import { useEffect, useState } from "react";
 import Hero from "../components/Hero";
 import Map from "../components/Map";
 import SearchCityForm from "../components/forms/SearchCityForm";
 import { useSearchParams } from "react-router-dom";
 import { getCoords } from "../services/geocoding";
-import { Restaurant } from "../types";
+import { useRestaurants } from "../hooks/useRestaurants";
 
 export interface Coords {
 	lat: number;
@@ -51,40 +50,8 @@ const Home = () => {
 
 	const [userLocation, setUserLocation] = useState<Coords | null>(null);
 
-	// TODO: REMOVE DUMMY DATA AFTER LINKED TO FIREBASE
-	const dummyRestaurants: Restaurant[] = [
-		{
-			id: "hfehufewh74",
-			name: "Långt namn för ett café",
-			address: "Sallerupsvägen 80",
-			city: "Malmö",
-			description: "hhehe",
-			category: "Café",
-			offer: ["Lunch"],
-			location: {
-				lat: 55.6011944,
-				lng: 13.0384636,
-			},
-		},
+	const { restaurants, loading, error } = useRestaurants("Malmö");
 
-		{
-			id: "oefwfejiw",
-			name: "Kort namn",
-			address: "Sallerupsvägen 70",
-			city: "Malmö",
-			description: "hhehe",
-			category: "Snabbmat",
-			offer: ["Lunch"],
-			location: {
-				lat: 55.6012934,
-				lng: 13.0380507,
-			},
-		},
-	];
-
-	const data = dummyRestaurants;
-
-	// Get the user's location on load
 	useEffect(() => {
 		if ("geolocation" in navigator) {
 			navigator.geolocation.getCurrentPosition((position) => {
@@ -170,7 +137,7 @@ const Home = () => {
 						<Map
 							userLocation={userLocation}
 							location={location}
-							restaurants={data}
+							restaurants={restaurants}
 						/>
 					</div>
 				</div>

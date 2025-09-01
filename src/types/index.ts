@@ -19,6 +19,7 @@ export interface Restaurant {
 	images?: string[]; // URLs till bilder i Storage
 	createdAt?: Date;
 	updatedAt?: Date;
+	pending: boolean;
 }
 
 // Kategorier
