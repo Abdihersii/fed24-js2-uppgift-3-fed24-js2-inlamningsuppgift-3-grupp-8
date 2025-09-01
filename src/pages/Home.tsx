@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import Hero from "../components/Hero";
 import Map from "../components/Map";
-import { Restaurant } from "../types/firebase_types";
 import SearchCityForm from "../components/forms/SearchCityForm";
 import { useSearchParams } from "react-router-dom";
 import { getCoords } from "../services/geocoding";
+import { Restaurant } from "../types";
 
 export interface Coords {
 	lat: number;
@@ -54,13 +54,13 @@ const Home = () => {
 	// TODO: REMOVE DUMMY DATA AFTER LINKED TO FIREBASE
 	const dummyRestaurants: Restaurant[] = [
 		{
-			_id: "hfehufewh74",
+			id: "hfehufewh74",
 			name: "Långt namn för ett café",
 			address: "Sallerupsvägen 80",
 			city: "Malmö",
 			description: "hhehe",
-			category: "café",
-			offer: "lunch",
+			category: "Café",
+			offer: ["Lunch"],
 			location: {
 				lat: 55.6011944,
 				lng: 13.0384636,
@@ -68,13 +68,13 @@ const Home = () => {
 		},
 
 		{
-			_id: "oefwfejiw",
+			id: "oefwfejiw",
 			name: "Kort namn",
 			address: "Sallerupsvägen 70",
 			city: "Malmö",
 			description: "hhehe",
-			category: "snabbmat",
-			offer: "lunch",
+			category: "Snabbmat",
+			offer: ["Lunch"],
 			location: {
 				lat: 55.6012934,
 				lng: 13.0380507,

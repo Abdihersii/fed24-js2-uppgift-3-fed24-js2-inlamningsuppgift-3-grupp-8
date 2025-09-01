@@ -2,8 +2,8 @@ import React, { useEffect, useRef } from "react";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 import { Coords } from "../pages/Home";
 import userMarkerSvg from "../assets/icons/circle-marker.svg?raw";
-import { Restaurant } from "../types/firebase_types";
 import RestaurantMarker from "./RestaurantMarker";
+import { Restaurant } from "../types";
 
 interface MapProps {
 	userLocation: Coords | null;
@@ -94,8 +94,8 @@ const Map: React.FC<MapProps> = ({ userLocation, location, restaurants }) => {
 					restaurants.length > 0 &&
 					restaurants.map((restaurant) => (
 						<RestaurantMarker
-							key={restaurant._id}
-							id={restaurant._id}
+							key={restaurant.id}
+							id={restaurant.id}
 							name={restaurant.name}
 							location={restaurant.location}
 							category={restaurant.category}
