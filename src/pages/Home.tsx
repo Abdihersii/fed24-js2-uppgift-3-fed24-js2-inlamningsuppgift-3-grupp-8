@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import Hero from "../components/Hero";
 import Map from "../components/Map";
 import { Restaurant } from "../types/firebase_types";
+import SearchCityForm from "../components/forms/SearchCityForm";
+import { useSearchParams } from "react-router-dom";
+import { getCoords } from "../services/geocoding";
 
 export interface Coords {
 	lat: number;
@@ -10,7 +13,37 @@ export interface Coords {
 }
 
 const Home = () => {
-	// Use Stockholm as default location
+	const [searchParams, setSearchParams] = useSearchParams();
+	const [search, setSearch] = useState(searchParams.get("search") || "");
+	const [searchError, setSearchError] = useState<string | false>(false);
+
+	useEffect(() => {
+		const searchTerm = searchParams.get("search");
+
+		setSearch(searchTerm || "");
+	}, [searchParams]);
+
+	const getSetGeocodedCoords = async (city: string) => {
+		setSearchError(false);
+		try {
+			const geocodeData = await getCoords(city);
+
+			if (geocodeData.results.length < 1)
+				throw new Error("Inga resultat!");
+
+			setLocation({
+				lat: geocodeData.results[0].geometry.location.lat,
+				lng: geocodeData.results[0].geometry.location.lng,
+			});
+		} catch (err) {
+			console.log("Error fetching resource", err);
+			setSearchError(
+				err instanceof Error ? err.message : "Något gick fel!"
+			);
+		}
+	};
+
+	// Use Stockholm as default location if user doesn't allow location services
 	const [location, setLocation] = useState<Coords>({
 		lat: 59.33301461068053,
 		lng: 18.065518737099097,
@@ -69,6 +102,18 @@ const Home = () => {
 		}
 	}, []);
 
+	const handleSearch = (query: string) => {
+		const trimmedQuery = query.trim();
+
+		setSearchParams({ search: trimmedQuery });
+	};
+
+	useEffect(() => {
+		if (search) {
+			getSetGeocodedCoords(search);
+		}
+	}, [search]);
+
 	return (
 		<div className="container py-4">
 			{/* Hero */}
@@ -83,6 +128,13 @@ const Home = () => {
 					Hitta din nästa favoritrestaurang med NomNomMap!
 				</p>
 			</div>
+
+			<SearchCityForm onSearch={handleSearch} />
+			{searchError && (
+				<span className="fs-6 fw-light text-danger">
+					Något gick fel med din sökning: {searchError}
+				</span>
+			)}
 
 			{/* Grid: lista + karta */}
 			<div className="row g-4">
