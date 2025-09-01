@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 import { Coords } from "../pages/Home";
 import userMarkerSvg from "../assets/icons/circle-marker.svg?raw";
@@ -19,16 +19,33 @@ const containerStyle = {
 const API_KEY: string = import.meta.env.VITE_API_KEY || "";
 
 const Map: React.FC<MapProps> = ({ userLocation, location, restaurants }) => {
-	const center = { lat: location.lat, lng: location.lng };
+	const mapRef = useRef<google.maps.Map | null>(null);
+
 	const userMarkerUrl =
 		"data:image/svg+xml;charset=UTF-8," + encodeURIComponent(userMarkerSvg);
+
+	const handleOnLoad = (map: google.maps.Map) => {
+		mapRef.current = map;
+
+		if (userLocation) {
+			map.setCenter(userLocation);
+		} else {
+			map.setCenter(location);
+		}
+	};
+
+	useEffect(() => {
+		if (mapRef.current && location) {
+			mapRef.current.panTo({ lat: location.lat, lng: location.lng });
+		}
+	}, [location]);
 
 	return (
 		<LoadScript googleMapsApiKey={API_KEY}>
 			<GoogleMap
 				mapContainerStyle={containerStyle}
-				center={center}
-				zoom={13}
+				onLoad={handleOnLoad}
+				zoom={12}
 				options={{
 					disableDefaultUI: true,
 					fullscreenControl: true,
