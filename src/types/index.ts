@@ -47,7 +47,7 @@ export interface User {
 	updatedAt?: Date;
 }
 
-// Formulär
+// För formulär & uppdateringar
 export interface RestaurantFormData {
 	name: string;
 	address: string;
@@ -60,4 +60,13 @@ export interface RestaurantFormData {
 	website?: string;
 	facebook?: string;
 	instagram?: string;
+}
+
+// För uppdateringar - inkluderar location
+export interface RestaurantUpdateData extends Partial<RestaurantFormData> {
+	location?: {
+		lat: number;
+		lng: number;
+	};
+	updatedAt?: Date;
 }
