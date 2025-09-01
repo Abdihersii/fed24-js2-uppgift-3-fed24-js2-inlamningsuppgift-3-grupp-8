@@ -2,7 +2,7 @@
 import axios from "axios";
 import { GetCoordsRes } from "../types/geocoding_types";
 
-const API_KEY = import.meta.env.VITE_API_KEY;
+const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 export const getCoords = async (city: string, address: string = "") => {
 	const res = await axios.get<GetCoordsRes>(

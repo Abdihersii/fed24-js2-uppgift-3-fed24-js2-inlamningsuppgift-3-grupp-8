@@ -16,7 +16,7 @@ const containerStyle = {
 	height: "400px",
 };
 
-const API_KEY: string = import.meta.env.VITE_API_KEY || "";
+const API_KEY: string = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
 
 const Map: React.FC<MapProps> = ({ userLocation, location, restaurants }) => {
 	const mapRef = useRef<google.maps.Map | null>(null);
