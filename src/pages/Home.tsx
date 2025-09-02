@@ -5,6 +5,8 @@ import SearchCityForm from "../components/forms/SearchCityForm";
 import { useSearchParams } from "react-router-dom";
 import { getCityAddress, getCoords } from "../services/geocoding";
 import { useRestaurants } from "../hooks/useRestaurants";
+import LoadingSpinner from "../components/spinners/LoadingSpinner";
+import RestaurantCard from "../components/RestaurantCard";
 
 export interface Coords {
 	lat: number;
@@ -130,24 +132,18 @@ const Home = () => {
 						<h2 className="h5 fw-semibold text-secondary">
 							Matställen
 						</h2>
-						<p className="text-muted">
-							Här kommer restauranglistan att visas.
-						</p>
+						{loading && <LoadingSpinner />}
 
-						{/* Exempel placeholder-kort */}
-						<div className="card p-3 mb-3 bg-light">
-							<h3 className="h6 fw-medium text-dark">
-								Restaurangkort 1
-							</h3>
-							<p className="text-muted small">Kategori | Betyg</p>
-						</div>
-
-						<div className="card p-3 bg-light">
-							<h3 className="h6 fw-medium text-dark">
-								Restaurangkort 2
-							</h3>
-							<p className="text-muted small">Kategori | Betyg</p>
-						</div>
+						{!loading &&
+							restaurants.length > 0 &&
+							restaurants.map((restaurant) => (
+								<RestaurantCard
+									name={restaurant.name}
+									category={restaurant.category}
+									id={restaurant.id}
+									address={restaurant.address}
+								/>
+							))}
 					</div>
 				</div>
 				{/* Map */}
