@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Admin from "./pages/Admin";
 import RestaurantDetail from "./pages/RestaurantDetail";
 import "./assets/scss/App.scss";
+import RestaurantTip from "./pages/RestaurantTip";
 
 function App() {
 	return (
@@ -16,6 +17,7 @@ function App() {
 						path="/restaurant/:id"
 						element={<RestaurantDetail />}
 					/>
+					<Route path="tip" element={<RestaurantTip />} />
 				</Route>
 			</Routes>
 		</BrowserRouter>

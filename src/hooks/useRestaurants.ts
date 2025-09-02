@@ -73,7 +73,10 @@ export const useRestaurants = (city?: string, pending?: boolean) => {
 	}, [city]);
 
 	// Lägg till ny restaurang
-	const addRestaurant = async (restaurantData: RestaurantFormData) => {
+	const addRestaurant = async (
+		restaurantData: RestaurantFormData,
+		pendingStatus: boolean
+	) => {
 		try {
 			// Geokoda adress först
 			const location = await getCoords(
@@ -83,10 +86,13 @@ export const useRestaurants = (city?: string, pending?: boolean) => {
 
 			const newRestaurant = {
 				...restaurantData,
-				location,
 				createdAt: new Date(),
 				updatedAt: new Date(),
-				pending: true,
+				pending: pendingStatus,
+				location: {
+					lat: location.results[0].geometry.location.lat,
+					lng: location.results[0].geometry.location.lng,
+				},
 			};
 
 			const docRef = await addDoc(
@@ -98,6 +104,11 @@ export const useRestaurants = (city?: string, pending?: boolean) => {
 			const addedRestaurant = {
 				id: docRef.id,
 				...newRestaurant,
+				pending: pendingStatus,
+				location: {
+					lat: location.results[0].geometry.location.lat,
+					lng: location.results[0].geometry.location.lng,
+				},
 			} as Restaurant;
 
 			setRestaurants((prev) =>
