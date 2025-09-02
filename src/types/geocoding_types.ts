@@ -1,4 +1,8 @@
-export interface GetCoordsRes {
+export interface GeocodingRes {
+	plus_code: {
+		compound_code: string;
+		global_code: string;
+	};
 	results: [
 		{
 			address_components: {
