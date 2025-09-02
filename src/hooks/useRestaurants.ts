@@ -16,7 +16,7 @@ import { Restaurant, RestaurantFormData } from "../types";
 import { getCoords } from "../services/geocoding";
 
 // Hook för att hantera flera restauranger
-export const useRestaurants = (city?: string) => {
+export const useRestaurants = (city?: string, pending?: boolean) => {
 	const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -28,11 +28,19 @@ export const useRestaurants = (city?: string) => {
 			const restaurantsRef = collection(db, "restaurants");
 
 			let q;
-			if (city) {
+			if (city && pending === false) {
 				// Filtrera på stad
 				q = query(
 					restaurantsRef,
 					where("city", "==", city),
+					where("pending", "==", false),
+					orderBy("name", "asc")
+				);
+			} else if (city && pending === true) {
+				q = query(
+					restaurantsRef,
+					where("city", "==", city),
+					where("pending", "==", true),
 					orderBy("name", "asc")
 				);
 			} else {
@@ -78,6 +86,7 @@ export const useRestaurants = (city?: string) => {
 				location,
 				createdAt: new Date(),
 				updatedAt: new Date(),
+				pending: true,
 			};
 
 			const docRef = await addDoc(

@@ -62,7 +62,10 @@ const Home = () => {
 		fetchCity();
 	}, [location.lat, location.lng]);
 
-	const { restaurants, loading, error } = useRestaurants(city ?? undefined);
+	const { restaurants, loading, error } = useRestaurants(
+		city ?? undefined,
+		false
+	);
 
 	// TODO: REMOVE CONSOLE.LOG
 	console.log(restaurants);
@@ -138,12 +141,17 @@ const Home = () => {
 							restaurants.length > 0 &&
 							restaurants.map((restaurant) => (
 								<RestaurantCard
+									key={restaurant.id}
 									name={restaurant.name}
 									category={restaurant.category}
 									id={restaurant.id}
 									address={restaurant.address}
 								/>
 							))}
+
+						{!loading && restaurants.length < 1 && (
+							<p>Kunde inte hitta några restauranger</p>
+						)}
 					</div>
 				</div>
 				{/* Map */}
