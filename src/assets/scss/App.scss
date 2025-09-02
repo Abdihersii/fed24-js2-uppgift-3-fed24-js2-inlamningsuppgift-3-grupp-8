@@ -13,3 +13,16 @@ code {
 	font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
 		monospace;
 }
+
+#restaurant-list {
+	max-height: 300px;
+	scrollbar-width: thin;
+	overflow: scroll;
+}
+
+@include media-breakpoint-up(md) {
+	#restaurant-list {
+		max-height: 430px;
+		overflow: auto;
+	}
+}

@@ -130,7 +130,7 @@ const Home = () => {
 			{/* Grid: lista + karta */}
 			<div className="row g-4">
 				{/* Lista placeholder */}
-				<div className="col-12 col-md-6">
+				<div id="restaurant-list" className="col-12 col-md-6">
 					<div className="card shadow-sm p-3">
 						<h2 className="h5 fw-semibold text-secondary">
 							Matställen
