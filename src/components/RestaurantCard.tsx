@@ -14,7 +14,6 @@ const RestaurantCard: React.FC<RestaurantCardProps> = ({
 	id,
 	address,
 }) => {
-	console.log("from card");
 	return (
 		<div className="card p-3 mb-3 bg-light">
 			<Link className="h6 fw-medium text-dark" to={`/restaurant/${id}`}>

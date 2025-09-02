@@ -149,8 +149,12 @@ const Home = () => {
 								/>
 							))}
 
-						{!loading && restaurants.length < 1 && (
+						{!loading && !error && restaurants.length < 1 && (
 							<p>Kunde inte hitta några restauranger</p>
+						)}
+
+						{error && (
+							<p className="text-danger">Ett fel har uppstått!</p>
 						)}
 					</div>
 				</div>
