@@ -3,7 +3,7 @@ import Hero from "../components/Hero";
 import Map from "../components/Map";
 import SearchCityForm from "../components/forms/SearchCityForm";
 import { useSearchParams } from "react-router-dom";
-import { getCoords } from "../services/geocoding";
+import { getCityAddress, getCoords } from "../services/geocoding";
 import { useRestaurants } from "../hooks/useRestaurants";
 
 export interface Coords {
@@ -15,6 +15,15 @@ const Home = () => {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const [search, setSearch] = useState(searchParams.get("search") || "");
 	const [searchError, setSearchError] = useState<string | false>(false);
+	const [city, setCity] = useState<string | null>(null);
+
+	const [userLocation, setUserLocation] = useState<Coords | null>(null);
+
+	// Use Stockholm as default location if user doesn't allow location services
+	const [location, setLocation] = useState<Coords>({
+		lat: 59.33301461068053,
+		lng: 18.065518737099097,
+	});
 
 	useEffect(() => {
 		const searchTerm = searchParams.get("search");
@@ -42,15 +51,19 @@ const Home = () => {
 		}
 	};
 
-	// Use Stockholm as default location if user doesn't allow location services
-	const [location, setLocation] = useState<Coords>({
-		lat: 59.33301461068053,
-		lng: 18.065518737099097,
-	});
+	// Get city name for searching the DB from location
+	useEffect(() => {
+		const fetchCity = async () => {
+			const city = await getCityAddress(location.lat, location.lng);
+			setCity(city.plus_code.compound_code.split(" ")[1].slice(0, -1));
+		};
+		fetchCity();
+	}, [location.lat, location.lng]);
 
-	const [userLocation, setUserLocation] = useState<Coords | null>(null);
+	const { restaurants, loading, error } = useRestaurants(city ?? undefined);
 
-	const { restaurants, loading, error } = useRestaurants("Malmö");
+	// TODO: REMOVE CONSOLE.LOG
+	console.log(restaurants);
 
 	useEffect(() => {
 		if ("geolocation" in navigator) {
@@ -78,8 +91,14 @@ const Home = () => {
 	useEffect(() => {
 		if (search) {
 			getSetGeocodedCoords(search);
+		} else {
+			setLocation(
+				userLocation
+					? userLocation
+					: { lat: 59.33301461068053, lng: 18.065518737099097 }
+			);
 		}
-	}, [search]);
+	}, [search, userLocation]);
 
 	return (
 		<div className="container py-4">
