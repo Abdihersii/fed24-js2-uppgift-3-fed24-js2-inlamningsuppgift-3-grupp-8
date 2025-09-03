@@ -186,7 +186,10 @@ export const useRestaurant = (id: string) => {
 				const address = updateData.address || restaurant?.address || "";
 				const city = updateData.city || restaurant?.city || "";
 				const location = await getCoords(city, address);
-				dataToUpdate.location = location;
+				dataToUpdate.location = {
+					lat: location.results[0].geometry.location.lat,
+					lng: location.results[0].geometry.location.lng,
+				};
 			}
 
 			await updateDoc(docRef, dataToUpdate);
