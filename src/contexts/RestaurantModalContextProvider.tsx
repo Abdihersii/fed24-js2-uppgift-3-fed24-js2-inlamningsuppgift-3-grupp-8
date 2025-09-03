@@ -3,7 +3,6 @@ import { RestaurantModalContext } from "./RestaurantModalContext";
 import { useRestaurant } from "../hooks/useRestaurants";
 import LoadingSpinner from "../components/spinners/LoadingSpinner";
 import RestaurantModalContent from "../components/RestaurantModalContent";
-import RestaurantModalEdit from "../components/RestaurantModalEdit";
 
 const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 	const [show, setShow] = useState(false);
@@ -11,8 +10,6 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 	const [edit, setEdit] = useState<boolean>(false);
 
 	const { restaurant, loading, error } = useRestaurant(id);
-
-	console.log(restaurant, loading, error);
 
 	const openModal = (modalId: string, edit: boolean) => {
 		if (modalId !== id) {
@@ -66,9 +63,6 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 									<RestaurantModalContent
 										restaurant={restaurant}
 									/>
-								)}
-								{!loading && edit && (
-									<RestaurantModalEdit data={restaurant} />
 								)}
 							</div>
 						</div>
