@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Coords } from "../pages/Home";
 import cafeMarkerSvg from "../assets/icons/cafe-marker.svg?raw";
 import fastfoodMarkerSvg from "../assets/icons/fastfood-marker.svg?raw";
@@ -6,6 +6,7 @@ import foodtruckMarkerSvg from "../assets/icons/foodtruck-marker.svg?raw";
 import kioskMarkerSvg from "../assets/icons/kiosk-marker.svg?raw";
 import restaurantMarkerSvg from "../assets/icons/restaurant-marker.svg?raw";
 import { InfoBox, Marker } from "@react-google-maps/api";
+import { RestaurantModalContext } from "../contexts/RestaurantModalContext";
 
 interface RestaurantMarkerProps {
 	id: string;
@@ -43,6 +44,8 @@ const RestaurantMarker: React.FC<RestaurantMarkerProps> = ({
 	location,
 	category,
 }) => {
+	const modal = useContext(RestaurantModalContext);
+
 	const restaurantMarkerUrl =
 		"data:image/svg+xml;charset=UTF-8," +
 		encodeURIComponent(getMarker(category.toLowerCase()));
@@ -60,7 +63,7 @@ const RestaurantMarker: React.FC<RestaurantMarkerProps> = ({
 				cursor="pointer"
 				icon={restaurantMarkerUrl}
 				animation={window.google?.maps.Animation.DROP}
-				onClick={() => window.open("/restaurant/" + id, "_blank")}
+				onClick={() => modal?.openModal(id, false)}
 				onMouseOver={() => setShowInfo(true)}
 				onMouseOut={() => setShowInfo(false)}
 				zIndex={1}
@@ -88,7 +91,7 @@ const RestaurantMarker: React.FC<RestaurantMarkerProps> = ({
 						{name}
 						<br />
 						<span style={{ fontWeight: "lighter" }}>
-							Tryck for att öppna i ny flik
+							Tryck for att öppna
 						</span>
 					</div>
 				</InfoBox>
