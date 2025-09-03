@@ -32,7 +32,8 @@ export interface Restaurant {
     lng: number;
   };
   photos?: FileList;
-  images?: string[];    // URL från Storage
+  images?: string[];
+  pending: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -65,3 +66,12 @@ export interface RestaurantFormData {
 	createdAt?: Date;
 	updatedAt?: Date;
   }
+
+  // För uppdateringar - inkluderar location
+export interface RestaurantUpdateData extends Partial<RestaurantFormData> {
+	location?: {
+		lat: number;
+		lng: number;
+	};
+	updatedAt?: Date;
+}

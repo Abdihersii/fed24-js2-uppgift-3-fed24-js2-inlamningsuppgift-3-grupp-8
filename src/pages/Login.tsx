@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../services/Firebase";
-import { User } from "../types/firebase_types";
+import { User } from "../types/index";
 
 export default function LoginPage() {
   const navigate = useNavigate();

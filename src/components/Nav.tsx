@@ -34,7 +34,7 @@ const Nav = () => {
 						</li>
 						<li className="nav-item">
 							<a className="nav-link" href="/admin">
-								Admin
+								Logga in
 							</a>
 						</li>
 					</ul>
