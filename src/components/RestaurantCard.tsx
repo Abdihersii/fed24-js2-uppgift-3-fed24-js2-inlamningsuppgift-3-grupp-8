@@ -1,5 +1,5 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useContext } from "react";
+import { RestaurantModalContext } from "../contexts/RestaurantModalContext";
 
 interface RestaurantCardProps {
 	name: string;
@@ -14,11 +14,15 @@ const RestaurantCard: React.FC<RestaurantCardProps> = ({
 	id,
 	address,
 }) => {
+	const modal = useContext(RestaurantModalContext);
 	return (
 		<div className="card p-3 mb-3 bg-light">
-			<Link className="h6 fw-medium text-dark" to={`/restaurant/${id}`}>
+			<p
+				className="h6 fw-medium text-dark text-decoration-underline card-title"
+				onClick={() => modal?.openModal(id, false)}
+			>
 				{name}
-			</Link>
+			</p>
 			<p className="text-muted small">
 				{category} | {address}
 			</p>
