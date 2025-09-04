@@ -1,7 +1,110 @@
-// src/pages/Home.tsx
+import { useEffect, useState } from "react";
 import Hero from "../components/Hero";
+import Map from "../components/Map";
+import SearchCityForm from "../components/forms/SearchCityForm";
+import { useSearchParams } from "react-router-dom";
+import { getCityAddress, getCoords } from "../services/geocoding";
+import { useRestaurants } from "../hooks/useRestaurants";
+import LoadingSpinner from "../components/spinners/LoadingSpinner";
+import RestaurantCard from "../components/RestaurantCard";
+
+export interface Coords {
+	lat: number;
+	lng: number;
+}
 
 const Home = () => {
+	const [searchParams, setSearchParams] = useSearchParams();
+	const [search, setSearch] = useState(searchParams.get("search") || "");
+	const [searchError, setSearchError] = useState<string | false>(false);
+	const [city, setCity] = useState<string | null>(null);
+
+	const [userLocation, setUserLocation] = useState<Coords | null>(null);
+
+	// Use Stockholm as default location if user doesn't allow location services
+	const [location, setLocation] = useState<Coords>({
+		lat: 59.33301461068053,
+		lng: 18.065518737099097,
+	});
+
+	useEffect(() => {
+		const searchTerm = searchParams.get("search");
+
+		setSearch(searchTerm || "");
+	}, [searchParams]);
+
+	const getSetGeocodedCoords = async (city: string) => {
+		setSearchError(false);
+		try {
+			const geocodeData = await getCoords(city);
+
+			if (geocodeData.results.length < 1)
+				throw new Error("Inga resultat!");
+
+			setLocation({
+				lat: geocodeData.results[0].geometry.location.lat,
+				lng: geocodeData.results[0].geometry.location.lng,
+			});
+		} catch (err) {
+			console.log("Error fetching resource", err);
+			setSearchError(
+				err instanceof Error ? err.message : "Något gick fel!"
+			);
+		}
+	};
+
+	// Get city name for searching the DB from location
+	useEffect(() => {
+		const fetchCity = async () => {
+			const city = await getCityAddress(location.lat, location.lng);
+			setCity(city.plus_code.compound_code.split(" ")[1].slice(0, -1));
+		};
+		fetchCity();
+	}, [location.lat, location.lng]);
+
+	const { restaurants, loading, error } = useRestaurants(
+		city ?? undefined,
+		false
+	);
+
+	// TODO: REMOVE CONSOLE.LOG
+	console.log(restaurants);
+
+	useEffect(() => {
+		if ("geolocation" in navigator) {
+			navigator.geolocation.getCurrentPosition((position) => {
+				setLocation({
+					lat: position.coords.latitude,
+					lng: position.coords.longitude,
+				});
+				setUserLocation({
+					lat: position.coords.latitude,
+					lng: position.coords.longitude,
+				});
+			});
+		} else {
+			console.warn("Geolocation not available.");
+		}
+	}, []);
+
+	const handleSearch = (query: string) => {
+		const trimmedQuery = query.trim();
+
+		setSearchParams({ search: trimmedQuery });
+	};
+
+	useEffect(() => {
+		if (search) {
+			getSetGeocodedCoords(search);
+		} else {
+			setLocation(
+				userLocation
+					? userLocation
+					: { lat: 59.33301461068053, lng: 18.065518737099097 }
+			);
+		}
+	}, [search, userLocation]);
+
 	return (
 		<div className="container py-4">
 			{/* Hero */}
@@ -17,42 +120,52 @@ const Home = () => {
 				</p>
 			</div>
 
+			<SearchCityForm onSearch={handleSearch} />
+			{searchError && (
+				<span className="fs-6 fw-light text-danger">
+					Något gick fel med din sökning: {searchError}
+				</span>
+			)}
+
 			{/* Grid: lista + karta */}
 			<div className="row g-4">
 				{/* Lista placeholder */}
-				<div className="col-12 col-md-6">
+				<div id="restaurant-list" className="col-12 col-md-6">
 					<div className="card shadow-sm p-3">
 						<h2 className="h5 fw-semibold text-secondary">
 							Matställen
 						</h2>
-						<p className="text-muted">
-							Här kommer restauranglistan att visas.
-						</p>
+						{loading && <LoadingSpinner />}
 
-						{/* Exempel placeholder-kort */}
-						<div className="card p-3 mb-3 bg-light">
-							<h3 className="h6 fw-medium text-dark">
-								Restaurangkort 1
-							</h3>
-							<p className="text-muted small">Kategori | Betyg</p>
-						</div>
+						{!loading &&
+							restaurants.length > 0 &&
+							restaurants.map((restaurant) => (
+								<RestaurantCard
+									key={restaurant.id}
+									name={restaurant.name}
+									category={restaurant.category}
+									id={restaurant.id}
+									address={restaurant.address}
+								/>
+							))}
 
-						<div className="card p-3 bg-light">
-							<h3 className="h6 fw-medium text-dark">
-								Restaurangkort 2
-							</h3>
-							<p className="text-muted small">Kategori | Betyg</p>
-						</div>
+						{!loading && !error && restaurants.length < 1 && (
+							<p>Kunde inte hitta några restauranger</p>
+						)}
+
+						{error && (
+							<p className="text-danger">Ett fel har uppstått!</p>
+						)}
 					</div>
 				</div>
-
-				{/* Karta placeholder */}
+				{/* Map */}
 				<div className="col-12 col-md-6">
-					<div
-						className="d-flex align-items-center justify-content-center bg-light rounded shadow"
-						style={{ height: "400px" }}
-					>
-						<span className="text-muted">Karta kommer här</span>
+					<div className="d-flex align-items-center justify-content-center bg-light rounded shadow py-3 px-0">
+						<Map
+							userLocation={userLocation}
+							location={location}
+							restaurants={restaurants}
+						/>
 					</div>
 				</div>
 			</div>

@@ -3,6 +3,10 @@ import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import Admin from "./pages/Admin";
 import RestaurantDetail from "./pages/RestaurantDetail";
+import Login from "./pages/Login";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import "./assets/scss/App.scss";
+import RestaurantTip from "./pages/RestaurantTip";
 
 function App() {
   return (
@@ -10,9 +14,18 @@ function App() {
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/restaurant/:id" element={<RestaurantDetail />} />
+					<Route path="tip" element={<RestaurantTip />} />
         </Route>
+        <Route path="/login" element={<Login />} />
       </Routes>
     </BrowserRouter>
   );
