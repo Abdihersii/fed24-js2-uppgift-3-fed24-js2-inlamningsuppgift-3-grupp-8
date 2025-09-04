@@ -1,8 +1,8 @@
 import { PropsWithChildren, useState } from "react";
 import { RestaurantModalContext } from "./RestaurantModalContext";
-import { useRestaurant } from "../hooks/useRestaurants";
 import LoadingSpinner from "../components/spinners/LoadingSpinner";
 import RestaurantModalContent from "../components/RestaurantModalContent";
+import { useRestaurant } from "../hooks/useRestaurants";
 
 const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 	const [show, setShow] = useState(false);

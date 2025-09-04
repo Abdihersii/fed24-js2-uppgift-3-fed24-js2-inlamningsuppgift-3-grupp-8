@@ -56,6 +56,9 @@ export interface RestaurantFormData {
 	description: string;
 	category: RestaurantCategory;
 	offer: RestaurantOffer[];
+	images?: string[];
+	createdAt?: Date;
+	updatedAt?: Date;
 	email?: string;
 	phone?: string;
 	website?: string;

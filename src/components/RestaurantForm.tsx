@@ -1,3 +1,4 @@
+// src/components/RestaurantForm.tsx
 import { useForm } from "react-hook-form";
 import { Button, Form, InputGroup } from "react-bootstrap";
 import { RestaurantFormData } from "../types";
@@ -5,6 +6,7 @@ import { useRestaurants } from "../hooks/useRestaurants";
 import { useState } from "react";
 
 interface RestaurantFormProps {
+	/** Om true → användare skickar tips som ska granskas (pending = true) */
 	pendingStatus: boolean;
 }
 
@@ -21,18 +23,16 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 	const [error, setError] = useState<string | boolean>(false);
 
 	const onFormSubmit = async (data: RestaurantFormData) => {
-		console.log("Restaurant data submitted:", data);
 		setStatus("Skickar...");
-		const result = await addRestaurant(data, pendingStatus);
+		// Här skickar vi in pending-status direkt
+		const result = await addRestaurant(data, !pendingStatus);
 
 		if (result.success) {
 			setStatus("Tips skickat!");
 			reset();
-			console.log("Restaurant successfully submitted!");
 		} else {
 			setStatus("Ett fel uppstod");
-			setError(result.error);
-			console.error(result.error);
+			setError(result.error || "Okänt fel");
 		}
 	};
 
@@ -44,6 +44,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 						onSubmit={handleSubmit(onFormSubmit)}
 						className="mb-3 w-100 w-md-50 mx-auto"
 					>
+						{/* Namn */}
 						<InputGroup className="mb-2">
 							<Form.Control
 								type="text"
@@ -59,12 +60,13 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 							</div>
 						)}
 
+						{/* Adress */}
 						<InputGroup className="mb-2">
 							<Form.Control
 								type="text"
-								placeholder="Address"
+								placeholder="Adress"
 								{...register("address", {
-									required: "Addressen behövs",
+									required: "Adress behövs",
 								})}
 							/>
 						</InputGroup>
@@ -74,6 +76,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 							</div>
 						)}
 
+						{/* Stad */}
 						<InputGroup className="mb-2">
 							<Form.Control
 								type="text"
@@ -89,6 +92,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 							</div>
 						)}
 
+						{/* Beskrivning */}
 						<InputGroup className="mb-2">
 							<Form.Control
 								as="textarea"
@@ -97,7 +101,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 									required: "Beskrivning behövs",
 									minLength: {
 										value: 10,
-										message: "Too short",
+										message: "För kort",
 									},
 								})}
 							/>
@@ -108,6 +112,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 							</div>
 						)}
 
+						{/* Kategori */}
 						<InputGroup className="mb-2">
 							<Form.Select
 								{...register("category", {
@@ -129,96 +134,56 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 							</div>
 						)}
 
+						{/* Offer */}
 						<Form.Group className="mb-2">
 							<Form.Label>Utbud</Form.Label>
 							<div className="d-flex flex-column">
-								<Form.Check
-									type="checkbox"
-									label="Fika"
-									value="Fika"
-									{...register("offer", {
-										validate: (value, formValues) =>
-											(formValues.offer &&
-												formValues.offer.length > 0) ||
-											"Du måste välja minst ett av utbuden",
-									})}
-								/>
-								<Form.Check
-									type="checkbox"
-									label="Lunch"
-									value="Lunch"
-									{...register("offer")}
-								/>
-								<Form.Check
-									type="checkbox"
-									label="After Work"
-									value="After Work"
-									{...register("offer")}
-								/>
-								<Form.Check
-									type="checkbox"
-									label="Middag/Á la carte"
-									value="Middag/Á la carte"
-									{...register("offer")}
-								/>
+								{[
+									"Fika",
+									"Lunch",
+									"After Work",
+									"Middag/Á la carte",
+								].map((item) => (
+									<Form.Check
+										key={item}
+										type="checkbox"
+										label={item}
+										value={item}
+										{...register("offer")}
+									/>
+								))}
 							</div>
-							{errors.offer && (
-								<div className="form-text text-danger">
-									{errors.offer.message}
-								</div>
-							)}
 						</Form.Group>
 
-						<InputGroup className="mb-2">
-							<Form.Control
-								type="email"
-								placeholder="Email (valfri)"
-								{...register("email")}
-							/>
-						</InputGroup>
-
-						<InputGroup className="mb-2">
-							<Form.Control
-								type="tel"
-								placeholder="Telefonnummer (valfri)"
-								{...register("phone")}
-							/>
-						</InputGroup>
-
-						<InputGroup className="mb-2">
-							<Form.Control
-								type="url"
-								placeholder="Hemsida (valfri)"
-								{...register("website")}
-							/>
-						</InputGroup>
-
-						<InputGroup className="mb-2">
-							<Form.Control
-								type="url"
-								placeholder="Facebook URL (valfri)"
-								{...register("facebook")}
-							/>
-						</InputGroup>
-
-						<InputGroup className="mb-2">
-							<Form.Control
-								type="url"
-								placeholder="Instagram URL (valfri)"
-								{...register("instagram")}
-							/>
-						</InputGroup>
+						{/* Valfria fält */}
+						{[
+							"Email",
+							"Phone",
+							"Website",
+							"Facebook",
+							"Instagram",
+						].map((field) => (
+							<InputGroup key={field} className="mb-2">
+								<Form.Control
+									type="text"
+									placeholder={`${field} (valfri)`} // Här lägger vi till "(valfri)"
+									{...register(
+										field.toLowerCase() as keyof RestaurantFormData
+									)}
+								/>
+							</InputGroup>
+						))}
 
 						<Button
 							variant="success"
 							type="submit"
 							className="w-100"
-							disabled={status ? true : false}
+							disabled={!!status}
 						>
-							{status ? status : "Skicka tips 🍽️"}
+							{status ?? "Skicka tips 🍽️"}
 						</Button>
 
-						{error && <p className="text-danger">{error}</p>}
+						{error && <p className="text-danger mt-2">{error}</p>}
 					</Form>
 				</div>
 			</div>

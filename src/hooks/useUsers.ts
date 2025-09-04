@@ -1,154 +1,116 @@
-
 import { useState, useEffect } from 'react';
-import { 
-  collection, 
-  getDocs, 
-  query, 
-  where, 
+import {
+  collection,
+  getDocs,
+  query,
   orderBy,
   doc,
   updateDoc,
-  getDoc
+  Timestamp
 } from 'firebase/firestore';
-import { updateProfile, updatePassword } from 'firebase/auth';
+import { updateProfile, updatePassword, updateEmail } from 'firebase/auth';
 import { db, auth } from '../services/Firebase';
-import { User } from '../types';
+import { User } from '../types/firebase_types';
 
-// Hook för att hantera användare - Admin-Funktionalitet
-export const useUsers = () => {
-  const [users, setUsers] = useState<User[]>([]);
+export const useAdmin = () => {
+  // Admin list
   const [admins, setAdmins] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Hämta alla användare
-  const fetchUsers = async () => {
+  // Profil-uppdatering state
+  const [updating, setUpdating] = useState(false);
+
+  // Hämta alla admins
+  const fetchAdmins = async (): Promise<User[]> => {
     try {
       setLoading(true);
-      const usersRef = collection(db, 'users');
+      const usersRef = collection(db, 'Users');
       const q = query(usersRef, orderBy('name', 'asc'));
-      
       const snapshot = await getDocs(q);
-      const userList: User[] = [];
-      const adminList: User[] = [];
-      
-      snapshot.forEach((doc) => {
-        const userData = { id: doc.id, ...doc.data() } as User;
-        userList.push(userData);
-        
-        // Separera admins
-        if (userData.isAdmin) {
-          adminList.push(userData);
-        }
-      });
 
-      setUsers(userList);
+      const adminList: User[] = snapshot.docs.map(docSnap => {
+		const data = docSnap.data();
+		return {
+		  id: docSnap.id,
+		  name: typeof data.name === 'string' ? data.name : '',
+		  email: typeof data.email === 'string' ? data.email : '',
+		  photoURL: typeof data.photo === 'string' ? data.photo : undefined,
+		  createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : undefined,
+		  updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate() : undefined
+		};
+	  });
+
       setAdmins(adminList);
       setError(null);
-    } catch (err: any) {
-      console.error('Error fetching users:', err);
-      setError(err.message);
+      return adminList;
+    } catch (err: unknown) {
+      console.error('Error fetching admins:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  // Hämta endast admins
-  const fetchAdmins = async () => {
+  // Uppdatera aktuell admins profil
+  const updateUserProfile = async (
+    userId: string,
+    profileData: { name?: string; email?: string; photo?: string }
+  ): Promise<{ success: boolean; error?: string }> => {
     try {
-      const usersRef = collection(db, 'users');
-      const q = query(
-        usersRef, 
-        where('isAdmin', '==', true), 
-        orderBy('name', 'asc')
-      );
-      
-      const snapshot = await getDocs(q);
-      const adminList: User[] = [];
-      
-      snapshot.forEach((doc) => {
-        adminList.push({ id: doc.id, ...doc.data() } as User);
-      });
+      setUpdating(true);
 
-      setAdmins(adminList);
-      return adminList;
-    } catch (err: any) {
-      console.error('Error fetching admins:', err);
-      return [];
+      // Firestore
+      const userRef = doc(db, 'Users', userId);
+      await updateDoc(userRef, { ...profileData, updatedAt: new Date() });
+
+      if (auth.currentUser) {
+        // DisplayName och photoURL
+        if (profileData.name || profileData.photo) {
+          await updateProfile(auth.currentUser, {
+            displayName: profileData.name ?? auth.currentUser.displayName,
+            photoURL: profileData.photo ?? auth.currentUser.photoURL
+          });
+        }
+
+        // E-post i Auth
+        if (profileData.email && profileData.email !== auth.currentUser.email) {
+          await updateEmail(auth.currentUser, profileData.email);
+        }
+      }
+
+      setUpdating(false);
+      return { success: true };
+    } catch (err: unknown) {
+      console.error('Error updating profile:', err);
+      setUpdating(false);
+      return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };
     }
   };
 
+  // Byt lösenord
+  const changePassword = async (newPassword: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      if (!auth.currentUser) return { success: false, error: 'Ingen admin inloggad' };
+      await updatePassword(auth.currentUser, newPassword);
+      return { success: true };
+    } catch (err: unknown) {
+      console.error('Error changing password:', err);
+      return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };
+    }
+  };
+
+  useEffect(() => {
+    fetchAdmins();
+  }, []);
+
   return {
-    users,
     admins,
     loading,
     error,
-    refetch: fetchUsers,
-    fetchAdmins
-  };
-};
-
-// Hook för att hantera aktuell användares profil
-export const useProfile = () => {
-  const [updating, setUpdating] = useState(false);
-
-  // Uppdatera profil
-  const updateUserProfile = async (
-    userId: string,
-    profileData: {
-      name?: string;
-      email?: string;
-      photo?: string;
-    }
-  ) => {
-    try {
-      setUpdating(true);
-      
-      // Uppdatera i Firestore
-      const userRef = doc(db, 'users', userId);
-      await updateDoc(userRef, {
-        ...profileData,
-        updatedAt: new Date()
-      });
-
-      // Uppdatera Firebase Auth profil också
-      if (auth.currentUser && (profileData.name || profileData.photo)) {
-        await updateProfile(auth.currentUser, {
-          displayName: profileData.name || auth.currentUser.displayName,
-          photoURL: profileData.photo || auth.currentUser.photoURL
-        });
-      }
-
-      setUpdating(false);
-      return { success: true };
-    } catch (error: any) {
-      console.error('Error updating profile:', error);
-      setUpdating(false);
-      return { success: false, error: error.message };
-    }
-  };
-
-  // Ändra lösenord
-  const changePassword = async (newPassword: string) => {
-    try {
-      if (!auth.currentUser) {
-        return { success: false, error: 'Ingen användare inloggad' };
-      }
-
-      await updatePassword(auth.currentUser, newPassword);
-      return { success: true };
-    } catch (error: any) {
-      console.error('Error changing password:', error);
-      return { success: false, error: error.message };
-    }
-  };
-
-  return {
     updating,
+    refetch: fetchAdmins,
     updateUserProfile,
     changePassword
   };
