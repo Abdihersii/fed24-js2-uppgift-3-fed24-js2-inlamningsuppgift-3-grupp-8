@@ -42,7 +42,7 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 						role="document"
 						onClick={(e) => e.stopPropagation()}
 					>
-						<div className="modal-content">
+						<div className="modal-content shadow-lg">
 							<div className="modal-header">
 								<span className="fs-5 fw-bolder">
 									{loading
@@ -64,7 +64,9 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 								{loading && <LoadingSpinner />}
 
 								{!loading && !edit && (
-									<RestaurantModalContent restaurant={restaurant} />
+									<RestaurantModalContent
+										restaurant={restaurant}
+									/>
 								)}
 
 								{!loading && edit && (
