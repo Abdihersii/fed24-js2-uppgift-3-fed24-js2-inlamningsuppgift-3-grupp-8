@@ -21,9 +21,9 @@ export const AdminsSection: React.FC = () => {
 							<td>{a.name}</td>
 							<td>{a.email}</td>
 							<td>
-								{a.photo ? (
+								{a.photoURL? (
 									<img
-										src={a.photo}
+										src={a.photoURL}
 										alt={a.name}
 										className="rounded-circle border"
 										style={{
