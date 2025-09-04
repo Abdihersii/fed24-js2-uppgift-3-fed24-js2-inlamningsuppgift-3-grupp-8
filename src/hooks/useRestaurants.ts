@@ -59,7 +59,12 @@ export const useRestaurants = (city?: string) => {
   }, [fetchRestaurants]);
 
   // --- Lägg till restaurang ---
-  // isAdmin styr om pending ska sättas automatiskt
+  /**
+   * Lägg till restaurang
+   * @param restaurantData Data från formulär
+   * @param isAdmin Om true → admin lägger till restaurang, pending sätts automatiskt till false
+   *                Om false → vanlig användare skickar tips, pending = true
+   */
   const addRestaurant = async (
     restaurantData: RestaurantFormData,
     isAdmin = false
@@ -67,7 +72,6 @@ export const useRestaurants = (city?: string) => {
     try {
       const geoData = await getCoords(restaurantData.city, restaurantData.address);
 
-      // Plocka lat/lng från geokodningsresultat
       const location = {
         lat: geoData.results[0].geometry.location.lat,
         lng: geoData.results[0].geometry.location.lng,
@@ -76,7 +80,7 @@ export const useRestaurants = (city?: string) => {
       const newRestaurant: Restaurant = {
         ...restaurantData,
         location,
-        pending: isAdmin ? false : true,
+        pending: isAdmin ? false : true, // <-- pending beroende på admin/vanlig användare
         createdAt: new Date(),
         updatedAt: new Date(),
       };

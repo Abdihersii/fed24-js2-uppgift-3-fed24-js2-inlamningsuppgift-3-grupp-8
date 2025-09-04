@@ -53,6 +53,7 @@ export interface RestaurantFormData {
 	website?: string;
 	facebook?: string;
 	instagram?: string;
+	pending?: boolean;
   }
 
   export interface User {
