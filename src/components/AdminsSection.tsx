@@ -21,15 +21,22 @@ export const AdminsSection: React.FC = () => {
 							<td>{a.name}</td>
 							<td>{a.email}</td>
 							<td>
-								{a.photoURL ? (
+								{a.photoURL? (
 									<img
 										src={a.photoURL}
 										alt={a.name}
 										className="rounded-circle border"
-										style={{ width: 100, height: 100, objectFit: "cover" }}
+										style={{
+											width: 100,
+											height: 100,
+											objectFit: "cover",
+										}}
 									/>
 								) : (
-									<div className="bg-secondary text-white rounded-circle d-inline-flex justify-content-center align-items-center" style={{ width: 100, height: 100 }}>
+									<div
+										className="bg-secondary text-white rounded-circle d-inline-flex justify-content-center align-items-center"
+										style={{ width: 100, height: 100 }}
+									>
 										-
 									</div>
 								)}

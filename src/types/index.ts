@@ -43,6 +43,7 @@ export interface User {
 	name: string;
 	email: string;
 	photo?: string; // URL till profilbild
+	photoURL?:string;
 	isAdmin?: boolean;
 	createdAt?: Date;
 	updatedAt?: Date;

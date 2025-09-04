@@ -2,7 +2,7 @@
 import React, { createContext, useContext, ReactNode } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { User as FirebaseUser } from "firebase/auth";
-import { User } from "../types/firebase_types";
+import { User } from "../types/index";
 
 interface AuthContextType {
   currentUser: FirebaseUser | null;

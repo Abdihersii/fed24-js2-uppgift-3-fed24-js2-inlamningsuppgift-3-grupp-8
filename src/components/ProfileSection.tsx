@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useStorage } from "../hooks/useStorage";
 import { useAdmin } from "../hooks/useUsers"; // <-- rätt hook här
-import { useAuthContext } from "../context/AuthContext";
+import { useAuthContext } from "../contexts/AuthContext";
 
 export const ProfileSection: React.FC = () => {
 	const { currentUser } = useAuthContext(); // bara currentUser här

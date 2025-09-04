@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuthContext } from "../context/AuthContext";
+import { useAuthContext } from "../contexts/AuthContext";
 import { AdminSectionButtons } from "../components/AdminSectionButtons";
 import { RestaurantFormSection } from "../components/RestaurantFormSection";
 import { AdminsSection } from "../components/AdminsSection";

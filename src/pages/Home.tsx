@@ -67,9 +67,6 @@ const Home = () => {
 		false
 	);
 
-	// TODO: REMOVE CONSOLE.LOG
-	console.log(restaurants);
-
 	useEffect(() => {
 		if ("geolocation" in navigator) {
 			navigator.geolocation.getCurrentPosition((position) => {

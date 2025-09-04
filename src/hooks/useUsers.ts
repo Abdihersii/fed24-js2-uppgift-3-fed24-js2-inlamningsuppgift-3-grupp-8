@@ -10,7 +10,7 @@ import {
 } from 'firebase/firestore';
 import { updateProfile, updatePassword, updateEmail } from 'firebase/auth';
 import { db, auth } from '../services/Firebase';
-import { User } from '../types/firebase_types';
+import { User } from '../types/index';
 
 export const useAdmin = () => {
   // Admin list
