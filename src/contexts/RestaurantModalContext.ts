@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 interface RestaurantModalContextType {
 	show: boolean;
-	id: string | null;
+	id: string;
 	edit: boolean;
 	openModal: (id: string, edit: boolean) => void;
 	closeModal: () => void;

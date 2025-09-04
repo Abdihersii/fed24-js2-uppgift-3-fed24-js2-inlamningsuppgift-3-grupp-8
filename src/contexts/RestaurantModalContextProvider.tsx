@@ -2,6 +2,7 @@ import { PropsWithChildren, useState } from "react";
 import { RestaurantModalContext } from "./RestaurantModalContext";
 import LoadingSpinner from "../components/spinners/LoadingSpinner";
 import RestaurantModalContent from "../components/RestaurantModalContent";
+import RestaurantEditForm from "../components/RestaurantEditForm"; // 👈 importera edit-formen
 import { useRestaurant } from "../hooks/useRestaurants";
 
 const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
@@ -11,12 +12,12 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 
 	const { restaurant, loading, error } = useRestaurant(id);
 
-	const openModal = (modalId: string, edit: boolean) => {
+	const openModal = (modalId: string, editMode: boolean) => {
 		if (modalId !== id) {
 			setId(modalId);
 		}
 		setShow(true);
-		setEdit(edit);
+		setEdit(editMode);
 	};
 
 	const closeModal = () => {
@@ -48,6 +49,8 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 										? "Laddar..."
 										: error
 										? "Ett fel uppstod!"
+										: edit
+										? "Redigera restaurang"
 										: restaurant.name}
 								</span>
 								<button
@@ -59,9 +62,15 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 							</div>
 							<div className="modal-body overflow-auto">
 								{loading && <LoadingSpinner />}
+
 								{!loading && !edit && (
-									<RestaurantModalContent
+									<RestaurantModalContent restaurant={restaurant} />
+								)}
+
+								{!loading && edit && (
+									<RestaurantEditForm
 										restaurant={restaurant}
+										onClose={closeModal} // 👈 stänger modalen när edit är klar
 									/>
 								)}
 							</div>

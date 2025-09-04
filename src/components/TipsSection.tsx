@@ -1,7 +1,7 @@
 // src/components/TipsSection.tsx
 import React, { useMemo } from "react";
 import { useRestaurants } from "../hooks/useRestaurants";
-import { Restaurant } from "../types/firebase_types";
+import { Restaurant } from "../types/index";
 import {
   useReactTable,
   getCoreRowModel,
