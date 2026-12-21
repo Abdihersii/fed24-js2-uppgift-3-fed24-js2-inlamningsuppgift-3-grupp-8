@@ -207,7 +207,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({ pendingStatus }) => {
 							className="w-100 mt-3"
 							disabled={!!status}
 						>
-							{status ?? "Skicka tips 🍽️"}
+							{status ?? "Skicka tips"}
 						</Button>
 
 						{error && <p className="text-danger mt-2">{error}</p>}

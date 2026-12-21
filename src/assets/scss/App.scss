@@ -1,5 +1,3 @@
-@import "bootstrap/scss/bootstrap";
-
 body {
 	margin: 0;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
@@ -7,11 +5,38 @@ body {
 		"Helvetica Neue", sans-serif;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
+	min-height: 100svh;
+	min-width: 320px;
+	overflow-x: clip;
 }
 
 code {
 	font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
 		monospace;
+	font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.text-small {
+	font-size: 0.9375rem;
+	font-weight: 500;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+	outline: 3px solid #134e4a;
+	outline-offset: 3px;
+	box-shadow: none;
+}
+
+button,
+.btn {
+	white-space: nowrap;
+}
+
+img,
+svg,
+video,
+canvas {
+	max-width: 100%;
 }
 
 #restaurant-list {
@@ -20,7 +45,7 @@ code {
 	overflow: scroll;
 }
 
-@include media-breakpoint-up(md) {
+@media (min-width: 768px) {
 	#restaurant-list {
 		max-height: 430px;
 		overflow: auto;
@@ -33,6 +58,7 @@ code {
 
 .modal-dialog {
 	max-height: 90vh;
+	max-height: 90svh;
 }
 
 .modal-content {
@@ -41,6 +67,7 @@ code {
 
 .modal-body {
 	max-height: calc(90vh - 60px);
+	max-height: calc(90svh - 60px);
 }
 
 .restaurant-thumbnail {
@@ -58,4 +85,15 @@ code {
 .expanded-image {
 	max-height: 90%;
 	max-width: 90%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
 }

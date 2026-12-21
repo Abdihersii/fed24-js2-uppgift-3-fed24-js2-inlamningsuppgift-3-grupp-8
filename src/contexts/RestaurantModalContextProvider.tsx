@@ -2,7 +2,7 @@ import { PropsWithChildren, useState } from "react";
 import { RestaurantModalContext } from "./RestaurantModalContext";
 import LoadingSpinner from "../components/spinners/LoadingSpinner";
 import RestaurantModalContent from "../components/RestaurantModalContent";
-import RestaurantEditForm from "../components/RestaurantEditForm"; // 👈 importera edit-formen
+import RestaurantEditForm from "../components/RestaurantEditForm";
 import { useRestaurant } from "../hooks/useRestaurants";
 
 const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
@@ -72,7 +72,7 @@ const ModalContextProvider: React.FC<PropsWithChildren> = ({ children }) => {
 								{!loading && edit && (
 									<RestaurantEditForm
 										restaurant={restaurant}
-										onClose={closeModal} // 👈 stänger modalen när edit är klar
+							onClose={closeModal}
 									/>
 								)}
 							</div>

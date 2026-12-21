@@ -12,8 +12,8 @@ interface MapProps {
 }
 
 const containerStyle = {
-	width: "400px",
-	height: "400px",
+	width: "100%",
+	height: "clamp(280px, 55svh, 400px)",
 };
 
 const API_KEY: string = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
