@@ -135,7 +135,7 @@ export const TipsSection: React.FC = () => {
 								className="btn btn-warning btn-sm"
 								onClick={() => handleEditTip(restaurant)}
 							>
-								✏️ Redigera
+								Redigera
 							</button>
 							<button
 								className="btn btn-success btn-sm"
@@ -169,7 +169,7 @@ export const TipsSection: React.FC = () => {
 									);
 								}}
 							>
-								✅ Godkänn
+								Godkänn
 							</button>
 							<button
 								className="btn btn-danger btn-sm"
@@ -180,7 +180,7 @@ export const TipsSection: React.FC = () => {
 									)
 								}
 							>
-								🗑️ Radera
+								Radera
 							</button>
 						</div>
 					);
@@ -218,7 +218,7 @@ export const TipsSection: React.FC = () => {
 
 			{pendingTips.length === 0 ? (
 				<div className="alert alert-info">
-					<h5>🎉 Inga tips väntar på godkännande!</h5>
+					<h5>Inga tips väntar på godkännande.</h5>
 					<p className="mb-0">
 						Alla tips har behandlats eller så har inga tips skickats
 						in än.
@@ -233,19 +233,15 @@ export const TipsSection: React.FC = () => {
 									{headerGroup.headers.map((header) => (
 										<th
 											key={header.id}
-											onClick={header.column.getToggleSortingHandler()}
-											style={{ cursor: "pointer" }}
+											aria-sort={header.column.getIsSorted() === "asc" ? "ascending" : header.column.getIsSorted() === "desc" ? "descending" : "none"}
 										>
-											{flexRender(
-												header.column.columnDef.header,
-												header.getContext()
-											)}
-											{{
-												asc: " 🔼",
-												desc: " 🔽",
-											}[
-												header.column.getIsSorted() as string
-											] ?? null}
+											<button type="button" className="btn btn-link p-0 text-reset text-decoration-none" onClick={header.column.getToggleSortingHandler()} aria-label={`Sort by ${header.id}`}>
+												{flexRender(
+													header.column.columnDef.header,
+													header.getContext()
+												)}
+												{{ asc: " ↑", desc: " ↓" }[header.column.getIsSorted() as string] ?? null}
+											</button>
 										</th>
 									))}
 								</tr>

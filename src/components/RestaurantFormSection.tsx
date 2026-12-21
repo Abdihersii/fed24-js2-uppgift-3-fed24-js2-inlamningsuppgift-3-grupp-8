@@ -271,17 +271,16 @@ export const RestaurantFormSection: React.FC = () => {
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    style={{ cursor: "pointer" }}
-                    onClick={header.column.getToggleSortingHandler()}
+                    aria-sort={header.column.getIsSorted() === "asc" ? "ascending" : header.column.getIsSorted() === "desc" ? "descending" : "none"}
                   >
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                    <span>
+                    <button type="button" className="btn btn-link p-0 text-reset text-decoration-none" onClick={header.column.getToggleSortingHandler()} aria-label={`Sort by ${header.id}`}>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
                       {header.column.getIsSorted() === "asc"
-                        ? " 🔼"
+                        ? " ↑"
                         : header.column.getIsSorted() === "desc"
-                        ? " 🔽"
+                        ? " ↓"
                         : ""}
-                    </span>
+                    </button>
                   </th>
                 ))}
               </tr>

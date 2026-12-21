@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Hero from "../components/Hero";
-import Map from "../components/Map";
 import SearchCityForm from "../components/forms/SearchCityForm";
 import { useSearchParams } from "react-router-dom";
 import { getCityAddress, getCoords } from "../services/geocoding";
 import { useRestaurants } from "../hooks/useRestaurants";
 import LoadingSpinner from "../components/spinners/LoadingSpinner";
 import RestaurantCard from "../components/RestaurantCard";
+
+const Map = lazy(() => import("../components/Map"));
 
 export interface Coords {
 	lat: number;
@@ -158,11 +159,13 @@ const Home = () => {
 				{/* Map */}
 				<div className="col-12 col-md-6">
 					<div className="d-flex align-items-center justify-content-center bg-light rounded shadow py-3 px-0">
+						<Suspense fallback={<div className="w-100 py-5 text-center" role="status">Laddar kartan…</div>}>
 						<Map
 							userLocation={userLocation}
 							location={location}
 							restaurants={restaurants}
 						/>
+						</Suspense>
 					</div>
 				</div>
 			</div>

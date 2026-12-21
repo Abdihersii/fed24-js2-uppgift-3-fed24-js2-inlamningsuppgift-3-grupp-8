@@ -28,7 +28,7 @@ const SearchCityForm: React.FC<SearchCityFormProps> = ({ onSearch }) => {
 				<Form.Control
 					type="text"
 					placeholder="Sök efter stad..."
-					aria-label="Search input"
+					aria-label="Sök efter stad"
 					{...register("query", {
 						required: "Skriv för att söka",
 						minLength: {
@@ -37,8 +37,8 @@ const SearchCityForm: React.FC<SearchCityFormProps> = ({ onSearch }) => {
 						},
 					})}
 				/>
-				<Button type="submit" variant="primary">
-					🔍
+				<Button type="submit" variant="primary" aria-label="Sök">
+					Sök
 				</Button>
 			</InputGroup>
 
